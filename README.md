@@ -20,6 +20,21 @@ The warehouse has three layers. Each layer is built from the one before it.
 | **Silver** | Cleaned, standardized and integrated data | [`scripts/silver/`](scripts/silver) |
 | **Gold** | Business-ready star schema (dimensions and facts) for reporting | [`scripts/gold/`](scripts/gold) |
 
+**Bronze load process:** a stored procedure truncates each bronze table and bulk-inserts the CSV files (full load). It logs the load time per table and for the whole batch, and uses `TRY...CATCH` for error handling.
+
+### Silver Layer Transformations
+
+The silver load procedure (`silver.load_silver`) truncates each table and reloads it from bronze with these cleaning steps:
+
+- **Duplicates:** keeps only the latest record per customer (using `ROW_NUMBER`) and drops rows with no customer ID
+- **Text cleanup:** trims extra spaces in names and product fields
+- **Standardized values:** maps codes to readable values for gender, marital status, product line and country (for example, `DE` becomes Germany and `US` becomes United States)
+- **Derived columns:** splits the product key into a category ID and a product key, and calculates each product's end date from the next start date (`LEAD`)
+- **Dates:** converts integer dates (YYYYMMDD) into real dates and sets invalid ones to NULL
+- **Business rules:** recalculates sales (quantity x price) and price when the original value is missing or wrong, and replaces missing product costs with 0
+- **ERP customer IDs:** removes the `NAS` prefix and dashes so the ERP and CRM customer IDs match, and sets future birth dates to NULL
+- **Error handling and logging:** `TRY...CATCH` with load times for each table and for the whole batch
+
 Diagrams: [Data layers](docs/data_layers.pdf) · [Data integration](docs/data_integration.png)
 
 ## Data Sources
