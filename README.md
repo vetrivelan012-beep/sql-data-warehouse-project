@@ -1,35 +1,124 @@
-# Data Warehouse and Analytics Project
+# SQL Data Warehouse Project
 
-Welcome to the **Data Warehouse and Analytics Project** repository! 🚀  
-This project demonstrates a comprehensive data warehousing and analytics solution, from building a data warehouse to generating actionable insights. Designed as a portfolio project, it highlights industry best practices in data engineering and analytics.
+An end-to-end data warehouse built in SQL Server. Raw ERP and CRM CSV files are loaded, cleaned and modeled through a **bronze, silver and gold** architecture into a star schema for analytics and reporting.
 
-## 🚀 Project Requirements
+![Data mart (star schema)](docs/data_mart.png)
 
-### Building the Data Warehouse (Data Engineering)
+## Project Overview
 
-#### Objective
-Develop a modern data warehouse using SQL Server to consolidate sales data, enabling analytical reporting and informed decision-making.
+- **Goal:** Combine data from two source systems (CRM and ERP) into one clean, analysis-ready data warehouse
+- **Tools:** SQL Server, T-SQL (DDL scripts, stored procedures, quality checks)
+- **Techniques:** ETL, data cleaning and standardization, data integration, dimensional modeling (star schema), data quality testing
 
-#### Specifications
-- **Data Sources**: Import data from two source systems (ERP and CRM) provided as CSV files.
-- **Data Quality**: Cleanse and resolve data quality issues prior to analysis.
-- **Integration**: Combine both sources into a single, user-friendly data model designed for analytical queries.
-- **Scope**: Focus on the latest dataset only; historization of data is not required.
-- **Documentation**: Provide clear documentation of the data model to support both business stakeholders and analytics teams.
+## Architecture
 
----
+The warehouse has three layers. Each layer is built from the one before it.
 
-### BI: Analytics & Reporting (Data Analysis)
+| Layer | Purpose | Scripts |
+|---|---|---|
+| **Bronze** | Raw data loaded as-is from the source CSV files | [`scripts/bronze/`](scripts/bronze) |
+| **Silver** | Cleaned, standardized and integrated data | [`scripts/silver/`](scripts/silver) |
+| **Gold** | Business-ready star schema (dimensions and facts) for reporting | [`scripts/gold/`](scripts/gold) |
 
-#### Objective
-Develop SQL-based analytics to deliver detailed insights into:
-- **Customer Behavior**
-- **Product Performance**
-- **Sales Trends**
+Diagrams: [Data layers](docs/data_layers.pdf) · [Data integration](docs/data_integration.png)
 
-These insights empower stakeholders with key business metrics, enabling strategic decision-making.  
+## Data Sources
 
-## 🛡️ License
+| System | File | Contents |
+|---|---|---|
+| CRM | `cust_info.csv` | Customer information |
+| CRM | `prd_info.csv` | Product information |
+| CRM | `sales_details.csv` | Sales transactions |
+| ERP | `CUST_AZ12.csv` | Additional customer details |
+| ERP | `LOC_A101.csv` | Customer locations |
+| ERP | `PX_CAT_G1V2.csv` | Product categories |
 
-This project is licensed under the [MIT License](LICENSE). You are free to use, modify, and share this project with proper attribution.
+The files are in [`datasets/`](datasets), split into `source_crm` and `source_erp`.
 
+## Data Model (Gold Layer)
+
+The gold layer is a star schema with one fact table and two dimension tables:
+
+| Table | Type | Description |
+|---|---|---|
+| `gold.dim_customers` | Dimension | Customer details with demographic and geographic data |
+| `gold.dim_products` | Dimension | Product details and attributes |
+| `gold.fact_sales` | Fact | Sales transactions (sales amount = quantity x price) |
+
+Relationships are one-to-many, from each dimension to the fact table, using surrogate keys (`customer_key`, `product_key`).
+
+Full column list and descriptions: [Data Catalog](docs/data_catalog.md)
+
+## Data Quality
+
+Quality checks are SQL scripts in [`tests/`](tests):
+
+- [`quality_check_silver.sql`](tests/quality_check_silver.sql): checks on the cleaned silver layer
+- [`quality_checks_gold.sql`](tests/quality_checks_gold.sql): checks on the gold layer
+
+## Naming Conventions
+
+All objects use **snake_case** in English. Full rules: [Naming Conventions](docs/naming_conventions.md).
+
+| Object | Rule | Example |
+|---|---|---|
+| Bronze and silver tables | `<sourcesystem>_<entity>`, keeping the source table name | `crm_cust_info` |
+| Gold tables | `<category>_<entity>` (`dim_`, `fact_`) | `dim_customers`, `fact_sales` |
+| Surrogate keys | `<table_name>_key` | `customer_key` |
+| Technical columns | `dwh_<column_name>` | `dwh_create_date` |
+| Load procedures | `load_<layer>` | `load_bronze`, `load_silver` |
+
+## Repository Structure
+
+```
+sql-data-warehouse-project/
+├── datasets/
+│   ├── source_crm/              # cust_info, prd_info, sales_details
+│   └── source_erp/              # CUST_AZ12, LOC_A101, PX_CAT_G1V2
+├── docs/
+│   ├── data_catalog.md          # gold layer data dictionary
+│   ├── data_integration.png     # how the sources connect
+│   ├── data_layers.pdf          # bronze, silver and gold layers
+│   ├── data_mart.png            # star schema diagram
+│   └── naming_conventions.md    # naming rules
+├── scripts/
+│   ├── init_database.sql        # creates the database and schemas
+│   ├── bronze/                  # ddl_bronze.sql, proc_load_bronze.sql
+│   ├── silver/                  # ddl_silver.sql, proc_load_silver.sql
+│   └── gold/                    # ddl_gold.sql
+├── tests/
+│   ├── quality_check_silver.sql
+│   └── quality_checks_gold.sql
+├── LICENSE
+└── README.md
+```
+
+## How to Run
+
+1. Install SQL Server and SQL Server Management Studio (SSMS)
+2. Run `scripts/init_database.sql` to create the database and the bronze, silver and gold schemas
+3. Run `scripts/bronze/ddl_bronze.sql`, then `scripts/bronze/proc_load_bronze.sql`, then load the raw data with `EXEC bronze.load_bronze;`
+4. Run `scripts/silver/ddl_silver.sql`, then `scripts/silver/proc_load_silver.sql`, then load the cleaned data with `EXEC silver.load_silver;`
+5. Run `scripts/gold/ddl_gold.sql` to create the gold layer
+6. Run the scripts in `tests/` to check data quality
+
+> Update the CSV file paths in the bronze load procedure to match your computer.
+
+## Skills Demonstrated
+
+- ETL pipeline design with stored procedures in T-SQL
+- Layered warehouse architecture (bronze, silver, gold)
+- Cleaning, standardizing and integrating two source systems
+- Dimensional modeling: star schema, surrogate keys, grain
+- Data quality testing
+- Documentation: data catalog, naming conventions, architecture diagrams
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+## Author
+
+**Arul Vetrivelan**
+Aspiring Data Engineer, Singapore
+GitHub: [vetrivelan012-beep](https://github.com/vetrivelan012-beep)
