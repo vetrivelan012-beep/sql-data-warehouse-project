@@ -4,11 +4,14 @@ An end-to-end data warehouse built in SQL Server. Raw ERP and CRM CSV files are 
 
 ![Data mart (star schema)](docs/data_mart.png)
 
-## Project Overview
+## 📖 Project Overview
 
-- **Goal:** Combine data from two source systems (CRM and ERP) into one clean, analysis-ready data warehouse
-- **Tools:** SQL Server, T-SQL (DDL scripts, stored procedures, quality checks)
-- **Techniques:** ETL, data cleaning and standardization, data integration, dimensional modeling (star schema), data quality testing
+In this project:
+
+1. **Design the architecture:** a modern data warehouse with three layers, bronze, silver and gold.
+2. **Build the ETL pipelines:** load the source files and move the data through the layers.
+3. **Model the data:** facts and dimensions, ready for reports.
+4. **Analyze it:** answer business questions with SQL.
 
 ## Architecture
 
