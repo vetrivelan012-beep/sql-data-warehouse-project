@@ -62,6 +62,15 @@ The gold layer is a star schema with one fact table and two dimension tables:
 
 Relationships are one-to-many, from each dimension to the fact table, using surrogate keys (`customer_key`, `product_key`).
 
+### How the gold layer is built
+
+The gold layer is a set of SQL views over the silver tables (`scripts/gold/ddl_gold.sql`):
+
+- **`gold.dim_customers`:** joins the CRM customer table with the ERP customer and location tables to add birth date and country. Gender comes from the CRM, and when it's missing, from the ERP
+- **`gold.dim_products`:** joins CRM products with the ERP category table and keeps only the current version of each product, filtering out historical records
+- **`gold.fact_sales`:** joins sales transactions to both dimensions so each row carries the surrogate keys `customer_key` and `product_key`
+- **Surrogate keys:** generated with `ROW_NUMBER()` in the dimension views
+
 Full column list and descriptions: [Data Catalog](docs/data_catalog.md)
 
 ## Data Quality
