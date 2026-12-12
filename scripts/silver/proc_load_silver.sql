@@ -48,8 +48,8 @@ BEGIN
 			TRIM(cst_firstname) cst_firstname,
 			TRIM(cst_lastname) cst_lastname,
 
-			CASE WHEN UPPER(TRIM(cst_marital_status)) = 'M' THEN 'Single'
-				 WHEN UPPER(TRIM(cst_marital_status)) = 'S' THEN 'Married'
+			CASE WHEN UPPER(TRIM(cst_marital_status)) = 'S' THEN 'Single'
+				 WHEN UPPER(TRIM(cst_marital_status)) = 'M' THEN 'Married'
 				 ELSE 'n/a'
 			END AS cst_marital_status,  --normalize marital status values to readable format
 
@@ -146,7 +146,7 @@ BEGIN
 		FROM bronze.crm_sales_details;
 
 		SET @end_time = GETDATE();
-		PRINT '>> Loadind Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + 'seconds';
+		PRINT '>> Loading Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + 'seconds';
 		PRINT '-----------------------------';
 
 		PRINT '-----------------------------------------------------';
@@ -239,7 +239,7 @@ BEGIN
 		PRINT 'ERROR OCCURED DURING SILVER LAYER LOADING';
 		PRINT 'Error Message:' + ERROR_MESSAGE();
 		PRINT 'Error Number:' + CAST(ERROR_NUMBER() AS NVARCHAR);
-		PRINT 'Error State' + CAST(ERROR_STATE() AS NVARCHAR);
+		PRINT 'Error State:' + CAST(ERROR_STATE() AS NVARCHAR);
 		PRINT '=================================================';
 	END CATCH
 END
